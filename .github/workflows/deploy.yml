@@ -60,7 +60,7 @@ jobs:
             fi
 
             echo "🐳 Docker compose build & up"
-            sudo docker compose -p infra up -d --build --wait --wait-timeout 180
+            sudo docker compose -p pong-infra up -d --build --wait --wait-timeout 180
 
             echo "✅ Deployment finished"
           EOF
