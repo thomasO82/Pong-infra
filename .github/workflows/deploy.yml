@@ -1,6 +1,7 @@
 name: Deploy to VPS
 
 on:
+  push: {branches: [main]}
   workflow_dispatch:
     inputs:
       source:
@@ -31,7 +32,7 @@ jobs:
           ssh ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} << 'EOF'
             set -e
 
-            cd pong
+            cd "$HOME/Pong-infra"
             git pull --ff-only origin main
 
             echo "🚀 Deploy triggered by: ${{ github.event.inputs.source }}"
@@ -51,7 +52,7 @@ jobs:
             fi
 
             echo "🐳 Docker compose build & up"
-            sudo docker compose up -d --build --wait --wait-timeout 180
+            sudo docker compose -p infra up -d --build --wait --wait-timeout 180
 
             echo "✅ Deployment finished"
           EOF
