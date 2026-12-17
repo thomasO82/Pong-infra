@@ -1,4 +1,4 @@
-brendan.ri7.tech www.brendan.ri7.tech {
+deploypong.ri7.tech www.deploypong.ri7.tech {
 
     handle /api/* {
         reverse_proxy backend:4000

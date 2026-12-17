@@ -37,7 +37,7 @@ services:
     container_name: pong-mysql-dev
     restart: unless-stopped
     env_file:
-      - ./backend/.env
+      - ./db/.env
     volumes:
       - db_data:/var/lib/mysql
     networks:
