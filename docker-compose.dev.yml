@@ -12,7 +12,8 @@ services:
     env_file:
       - ./backend/.env
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     command: sh -c "npx prisma db push && nodemon --legacy-watch app.js"
     networks:
       - pongnet
@@ -33,13 +34,19 @@ services:
       - pongnet
 
   db:
-    image: mysql:8.3
-    container_name: pong-mysql-dev
+    image: postgres:17-alpine
+    container_name: pong-postgres-dev
     restart: unless-stopped
     env_file:
       - ./db/.env
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=\"$$POSTGRES_PASSWORD\" psql -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\" -c 'SELECT 1' > /dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
     volumes:
-      - db_data:/var/lib/mysql
+      - postgres_data:/var/lib/postgresql/data
     networks:
       - pongnet
 
@@ -48,4 +55,4 @@ networks:
     driver: bridge
 
 volumes:
-  db_data:
+  postgres_data:

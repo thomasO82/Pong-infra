@@ -44,19 +44,19 @@ services:
     command: sh -c "npx prisma db push && node app.js"
 
   db:
-    image: mysql:8.3
-    container_name: pong-mysql
+    image: postgres:17-alpine
+    container_name: pong-postgres
     restart: unless-stopped
     env_file:
       - ./db/.env
     healthcheck:
-      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --protocol=TCP -h 127.0.0.1 -u\"$$MYSQL_USER\" \"$$MYSQL_DATABASE\" -e 'SELECT 1' > /dev/null 2>&1"]
+      test: ["CMD-SHELL", "PGPASSWORD=\"$$POSTGRES_PASSWORD\" psql -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\" -c 'SELECT 1' > /dev/null"]
       interval: 5s
       timeout: 5s
       retries: 20
       start_period: 30s
     volumes:
-      - db_data:/var/lib/mysql
+      - postgres_data:/var/lib/postgresql/data
     networks:
       - pongnet
 
@@ -81,6 +81,6 @@ networks:
     driver: bridge
 
 volumes:
-  db_data:
+  postgres_data:
   caddy_data:
   caddy_config:
